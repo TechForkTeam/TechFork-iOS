@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 55;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -19,6 +19,7 @@
 		90EAA8DC3D7BF902DE15631B /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B73E339A56909FC0AA3A77 /* MainTabBarController.swift */; };
 		9717C85F1AD22B9C92437885 /* SearchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD42EC111842266D3DCD516 /* SearchViewController.swift */; };
 		9D737261C1C44B2CEDAFE531 /* TechForkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7C46C5F9486C2DD3E34228 /* TechForkTests.swift */; };
+		A0B6018E2EC25A1A001B31F1 /* BlogDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B6018D2EC25A1A001B31F1 /* BlogDetailViewController.swift */; };
 		A6227A8D2291A77E758A6A6A /* AllPostsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9092BDF554227CECF8A468 /* AllPostsViewController.swift */; };
 		B8F81056DDF09E116846DF5C /* TuistBundle+TechFork.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FAA96EB54296F02283CED7 /* TuistBundle+TechFork.swift */; };
 		BDBF53AE0736F8C33349B611 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9976A1F8D28734C680B71F13 /* MainViewController.swift */; };
@@ -75,6 +76,7 @@
 		9187A27960CB3FDB9EC9CA6B /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
 		933E22742961992467D81318 /* CompanyPostsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyPostsViewController.swift; sourceTree = "<group>"; };
 		9976A1F8D28734C680B71F13 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		A0B6018D2EC25A1A001B31F1 /* BlogDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlogDetailViewController.swift; sourceTree = "<group>"; };
 		B8C21874534F127081B6DD80 /* RecommendationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendationViewController.swift; sourceTree = "<group>"; };
 		CC19C519F87D4C4352505212 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CCB930DE479F7AD6864B1402 /* TechForkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TechForkApp.swift; sourceTree = "<group>"; };
@@ -198,6 +200,7 @@
 				8C1BF5E0B67624BCBBBEE16D /* SceneDelegate.swift */,
 				6BD42EC111842266D3DCD516 /* SearchViewController.swift */,
 				CCB930DE479F7AD6864B1402 /* TechForkApp.swift */,
+				A0B6018D2EC25A1A001B31F1 /* BlogDetailViewController.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -326,6 +329,7 @@
 				C5010124AEF443DA4C06BA8F /* SceneDelegate.swift in Sources */,
 				9717C85F1AD22B9C92437885 /* SearchViewController.swift in Sources */,
 				4AA405709BEF71AB1EC964E3 /* TechForkApp.swift in Sources */,
+				A0B6018E2EC25A1A001B31F1 /* BlogDetailViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -366,10 +370,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
-					"$(inherited)",
-					DEBUG,
-				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_COMPILATION_MODE = singlefile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -397,10 +398,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
-					"$(inherited)",
-					DEBUG,
-				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_COMPILATION_MODE = singlefile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
