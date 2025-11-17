@@ -32,6 +32,7 @@
 		BEBFC5F531356D24E12F3B9B /* NSNeoHeavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17FB466BA298019B7593DE09 /* NSNeoHeavy.ttf */; };
 		C5010124AEF443DA4C06BA8F /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1BF5E0B67624BCBBBEE16D /* SceneDelegate.swift */; };
 		C5BAC4415B301698ABD91F7A /* BlogDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276FB76AB07148CB7D8FA81B /* BlogDetailViewController.swift */; };
+		DA2FE07304A58D3542813843 /* MyPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFF006D263CDE067F177459 /* MyPageViewController.swift */; };
 		E726325C8E71A29B332F1881 /* RecommendationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C21874534F127081B6DD80 /* RecommendationViewController.swift */; };
 		FFEDE84596EB2DC641C3F150 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC19C519F87D4C4352505212 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -96,6 +97,7 @@
 		D76B380C0E37140339B7E253 /* TechForkTests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "TechForkTests-Info.plist"; sourceTree = "<group>"; };
 		D9FDACED3EFDF5653B4CA6EE /* NSNeoRegular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoRegular.ttf; sourceTree = "<group>"; };
 		E39D74B4712EC483B56FB35E /* TechForkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TechForkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAFF006D263CDE067F177459 /* MyPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPageViewController.swift; sourceTree = "<group>"; };
 		EE9EAE61F70F9654C2A1FB2C /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		F4FAA96EB54296F02283CED7 /* TuistBundle+TechFork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TuistBundle+TechFork.swift"; sourceTree = "<group>"; };
 		F5F9B7812B3CE50A74647051 /* NSNeoBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoBold.ttf; sourceTree = "<group>"; };
@@ -233,6 +235,7 @@
 				9187A27960CB3FDB9EC9CA6B /* LoginViewController.swift */,
 				90B73E339A56909FC0AA3A77 /* MainTabBarController.swift */,
 				9976A1F8D28734C680B71F13 /* MainViewController.swift */,
+				EAFF006D263CDE067F177459 /* MyPageViewController.swift */,
 				D6C41A64A7ADAEBC4E6D64A8 /* NotificationViewController.swift */,
 				EE9EAE61F70F9654C2A1FB2C /* OnboardingViewController.swift */,
 				87FF2FEF4EED3C0463B2E1A8 /* RecentPostsViewController.swift */,
@@ -369,6 +372,7 @@
 				135EC4E9E651DEF23C0DE0D6 /* LoginViewController.swift in Sources */,
 				90EAA8DC3D7BF902DE15631B /* MainTabBarController.swift in Sources */,
 				BDBF53AE0736F8C33349B611 /* MainViewController.swift in Sources */,
+				DA2FE07304A58D3542813843 /* MyPageViewController.swift in Sources */,
 				40A8E705D0B4DACE55270B86 /* NotificationViewController.swift in Sources */,
 				1C02F188295B156D4FBA8A09 /* OnboardingViewController.swift in Sources */,
 				5C5DA3E7A8490BC3691AB899 /* RecentPostsViewController.swift in Sources */,
