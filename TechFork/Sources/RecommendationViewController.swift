@@ -39,6 +39,14 @@ class RecommendationViewController: UIViewController {
         return label
     }()
     
+    private let refreshButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: "arrow.clockwise"), for: .normal)
+        button.tintColor = .systemBlue
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    
     private let keywordScrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.showsHorizontalScrollIndicator = false
@@ -88,9 +96,13 @@ class RecommendationViewController: UIViewController {
         headerView.addSubview(headerIconView)
         headerView.addSubview(headerTitleLabel)
         headerView.addSubview(headerSubtitleLabel)
+        headerView.addSubview(refreshButton)
         view.addSubview(keywordScrollView)
         keywordScrollView.addSubview(keywordStackView)
         view.addSubview(tableView)
+        
+        // 새로고침 버튼 액션 추가
+        refreshButton.addTarget(self, action: #selector(refreshButtonTapped), for: .touchUpInside)
         
         NSLayoutConstraint.activate([
             headerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
@@ -104,7 +116,12 @@ class RecommendationViewController: UIViewController {
             
             headerTitleLabel.topAnchor.constraint(equalTo: headerView.topAnchor, constant: 16),
             headerTitleLabel.leadingAnchor.constraint(equalTo: headerIconView.trailingAnchor, constant: 12),
-            headerTitleLabel.trailingAnchor.constraint(equalTo: headerView.trailingAnchor, constant: -16),
+            headerTitleLabel.trailingAnchor.constraint(equalTo: refreshButton.leadingAnchor, constant: -12),
+            
+            refreshButton.centerYAnchor.constraint(equalTo: headerIconView.centerYAnchor),
+            refreshButton.trailingAnchor.constraint(equalTo: headerView.trailingAnchor, constant: -16),
+            refreshButton.widthAnchor.constraint(equalToConstant: 32),
+            refreshButton.heightAnchor.constraint(equalToConstant: 32),
             
             headerSubtitleLabel.topAnchor.constraint(equalTo: headerTitleLabel.bottomAnchor, constant: 4),
             headerSubtitleLabel.leadingAnchor.constraint(equalTo: headerTitleLabel.leadingAnchor),
@@ -259,6 +276,44 @@ class RecommendationViewController: UIViewController {
     }
     
     // MARK: - Actions
+    
+    @objc private func refreshButtonTapped() {
+        // 버튼 회전 애니메이션
+        UIView.animate(withDuration: 0.5, delay: 0, options: .curveEaseInOut) {
+            self.refreshButton.transform = CGAffineTransform(rotationAngle: .pi)
+        } completion: { _ in
+            UIView.animate(withDuration: 0.5) {
+                self.refreshButton.transform = CGAffineTransform(rotationAngle: .pi * 2)
+            } completion: { _ in
+                self.refreshButton.transform = .identity
+            }
+        }
+        
+        // TODO: 서버에서 새로운 추천 게시글 가져오기
+        print("🔄 서버에서 새로운 추천 게시글을 가져옵니다...")
+        
+        // 임시: 0.5초 후에 게시글 다시 로드 (서버 호출 시뮬레이션)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.loadRecommendedPosts()
+            
+            // 필터링 다시 적용
+            if self?.selectedKeyword != "전체" {
+                if let keyword = self?.selectedKeyword {
+                    self?.filteredPosts = self?.allPosts.filter { post in
+                        post.tags.contains(keyword)
+                    } ?? []
+                }
+            }
+            
+            self?.tableView.reloadData()
+            
+            // 성공 피드백
+            let generator = UINotificationFeedbackGenerator()
+            generator.notificationOccurred(.success)
+            
+            print("✅ 새로운 추천 게시글을 불러왔습니다!")
+        }
+    }
     
     @objc private func keywordButtonTapped(_ sender: UIButton) {
         guard let keyword = sender.title(for: .normal) else { return }

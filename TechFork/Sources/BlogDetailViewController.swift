@@ -29,6 +29,7 @@ class BlogDetailViewController: UIViewController {
     
     private let blogDetail: BlogDetail
     private var currentTab: TabType = .content
+    private var isBookmarked: Bool = false
     
     // MARK: - UI Components
     
@@ -53,6 +54,17 @@ class BlogDetailViewController: UIViewController {
         button.layer.cornerRadius = 20
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        return button
+    }()
+    
+    private lazy var bookmarkButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(systemName: "bookmark"), for: .normal)
+        button.tintColor = .label
+        button.backgroundColor = .systemBackground.withAlphaComponent(0.9)
+        button.layer.cornerRadius = 20
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(bookmarkTapped), for: .touchUpInside)
         return button
     }()
     
@@ -232,6 +244,7 @@ class BlogDetailViewController: UIViewController {
         summaryContainer.addSubview(summaryLabel)
         
         view.addSubview(closeButton)
+        view.addSubview(bookmarkButton)
         
         setupConstraints()
         updateTabUI(animated: false)
@@ -259,6 +272,12 @@ class BlogDetailViewController: UIViewController {
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             closeButton.widthAnchor.constraint(equalToConstant: 40),
             closeButton.heightAnchor.constraint(equalToConstant: 40),
+            
+            // Bookmark Button
+            bookmarkButton.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 16),
+            bookmarkButton.trailingAnchor.constraint(equalTo: closeButton.leadingAnchor, constant: -8),
+            bookmarkButton.widthAnchor.constraint(equalToConstant: 40),
+            bookmarkButton.heightAnchor.constraint(equalToConstant: 40),
             
             // Header
             headerView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16),
@@ -440,6 +459,36 @@ class BlogDetailViewController: UIViewController {
     
     @objc private func closeTapped() {
         dismiss(animated: true)
+    }
+    
+    @objc private func bookmarkTapped() {
+        // 북마크 상태 토글
+        isBookmarked.toggle()
+        
+        // 버튼 아이콘 및 색상 업데이트
+        let iconName = isBookmarked ? "bookmark.fill" : "bookmark"
+        bookmarkButton.setImage(UIImage(systemName: iconName), for: .normal)
+        bookmarkButton.tintColor = isBookmarked ? .systemBlue : .label
+        
+        // 애니메이션 효과
+        UIView.animate(withDuration: 0.2, delay: 0, options: .curveEaseInOut) {
+            self.bookmarkButton.transform = CGAffineTransform(scaleX: 1.2, y: 1.2)
+        } completion: { _ in
+            UIView.animate(withDuration: 0.2) {
+                self.bookmarkButton.transform = .identity
+            }
+        }
+        
+        // 햅틱 피드백
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
+        
+        // TODO: 서버에 북마크 상태 저장
+        if isBookmarked {
+            print("✅ 북마크에 추가: \(blogDetail.title)")
+        } else {
+            print("❌ 북마크에서 제거: \(blogDetail.title)")
+        }
     }
 }
 
