@@ -11,7 +11,6 @@ struct BlogDetail {
     let author: String
     let date: String
     let url: String
-    let keywords: [String]
     let summary: String
     let fullContent: String?
 }
@@ -21,7 +20,6 @@ struct BlogDetail {
 class BlogDetailViewController: UIViewController {
     
     // MARK: - Tab Type
-    
     private enum TabType: Int {
         case content = 0
         case summary = 1
@@ -106,23 +104,6 @@ class BlogDetailViewController: UIViewController {
         return label
     }()
     
-    // 키워드 섹션
-    private lazy var keywordsCollectionView: UICollectionView = {
-        let layout = UICollectionViewFlowLayout()
-        layout.scrollDirection = .horizontal
-        layout.estimatedItemSize = UICollectionViewFlowLayout.automaticSize
-        layout.minimumInteritemSpacing = 8
-        layout.minimumLineSpacing = 8
-        
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collectionView.backgroundColor = .clear
-        collectionView.showsHorizontalScrollIndicator = false
-        collectionView.register(KeywordCell.self, forCellWithReuseIdentifier: "KeywordCell")
-        collectionView.dataSource = self
-        collectionView.translatesAutoresizingMaskIntoConstraints = false
-        return collectionView
-    }()
-    
     // 탭 섹션
     private let tabContainerView: UIView = {
         let view = UIView()
@@ -155,7 +136,7 @@ class BlogDetailViewController: UIViewController {
     private var tabIndicatorLeadingConstraint: NSLayoutConstraint?
     
     // 콘텐츠 섹션
-    private let contentContainerView: UIView = {
+    private let webViewContainer: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
@@ -172,7 +153,7 @@ class BlogDetailViewController: UIViewController {
         return webView
     }()
     
-    private let summaryView: UIView = {
+    private let summaryContainer: UIView = {
         let view = UIView()
         view.backgroundColor = .systemBackground
         view.isHidden = true
@@ -182,7 +163,7 @@ class BlogDetailViewController: UIViewController {
     
     private let summaryLabel: UILabel = {
         let label = UILabel()
-        label.font = .systemFont(ofSize: 16, weight: .regular)
+        label.font = .nanumSquareNeoRegular(18)
         label.textColor = .label
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -197,6 +178,8 @@ class BlogDetailViewController: UIViewController {
     }()
     
     private var webViewHeightConstraint: NSLayoutConstraint?
+    private var webViewContainerBottomConstraint: NSLayoutConstraint?
+    private var summaryContainerBottomConstraint: NSLayoutConstraint?
     
     // MARK: - Initialization
     
@@ -234,9 +217,6 @@ class BlogDetailViewController: UIViewController {
         headerView.addSubview(authorLabel)
         headerView.addSubview(dateLabel)
         
-        // 키워드
-        contentView.addSubview(keywordsCollectionView)
-        
         // 탭
         contentView.addSubview(tabContainerView)
         tabContainerView.addSubview(contentTabButton)
@@ -244,12 +224,12 @@ class BlogDetailViewController: UIViewController {
         tabContainerView.addSubview(tabIndicatorView)
         
         // 콘텐츠
-        contentView.addSubview(contentContainerView)
-        contentContainerView.addSubview(webView)
-        contentContainerView.addSubview(summaryView)
-        summaryView.addSubview(summaryLabel)
+        contentView.addSubview(webViewContainer)
+        webViewContainer.addSubview(webView)
+        webViewContainer.addSubview(loadingIndicator)
         
-        contentView.addSubview(loadingIndicator)
+        contentView.addSubview(summaryContainer)
+        summaryContainer.addSubview(summaryLabel)
         
         view.addSubview(closeButton)
         
@@ -310,14 +290,8 @@ class BlogDetailViewController: UIViewController {
             
             authorLabel.bottomAnchor.constraint(equalTo: headerView.bottomAnchor),
             
-            // Keywords
-            keywordsCollectionView.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: 20),
-            keywordsCollectionView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            keywordsCollectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            keywordsCollectionView.heightAnchor.constraint(equalToConstant: 36),
-            
             // Tab Container
-            tabContainerView.topAnchor.constraint(equalTo: keywordsCollectionView.bottomAnchor, constant: 20),
+            tabContainerView.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: 20),
             tabContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             tabContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             tabContainerView.heightAnchor.constraint(equalToConstant: 48),
@@ -338,37 +312,42 @@ class BlogDetailViewController: UIViewController {
             tabIndicatorView.widthAnchor.constraint(equalTo: tabContainerView.widthAnchor, multiplier: 0.5),
             tabIndicatorView.heightAnchor.constraint(equalToConstant: 2),
             
-            // Content Container
-            contentContainerView.topAnchor.constraint(equalTo: tabContainerView.bottomAnchor, constant: 16),
-            contentContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            contentContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            contentContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            // WebView Container
+            webViewContainer.topAnchor.constraint(equalTo: tabContainerView.bottomAnchor, constant: 16),
+            webViewContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            webViewContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             
             // WebView
-            webView.topAnchor.constraint(equalTo: contentContainerView.topAnchor),
-            webView.leadingAnchor.constraint(equalTo: contentContainerView.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: contentContainerView.trailingAnchor),
-            webView.bottomAnchor.constraint(equalTo: contentContainerView.bottomAnchor),
+            webView.topAnchor.constraint(equalTo: webViewContainer.topAnchor),
+            webView.leadingAnchor.constraint(equalTo: webViewContainer.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: webViewContainer.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: webViewContainer.bottomAnchor),
             
-            // Summary View
-            summaryView.topAnchor.constraint(equalTo: contentContainerView.topAnchor),
-            summaryView.leadingAnchor.constraint(equalTo: contentContainerView.leadingAnchor),
-            summaryView.trailingAnchor.constraint(equalTo: contentContainerView.trailingAnchor),
-            summaryView.bottomAnchor.constraint(equalTo: contentContainerView.bottomAnchor),
+            // Summary Container
+            summaryContainer.topAnchor.constraint(equalTo: tabContainerView.bottomAnchor, constant: 16),
+            summaryContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            summaryContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             
             // Summary Label
-            summaryLabel.topAnchor.constraint(equalTo: summaryView.topAnchor, constant: 16),
-            summaryLabel.leadingAnchor.constraint(equalTo: summaryView.leadingAnchor, constant: 16),
-            summaryLabel.trailingAnchor.constraint(equalTo: summaryView.trailingAnchor, constant: -16),
-            summaryLabel.bottomAnchor.constraint(equalTo: summaryView.bottomAnchor, constant: -16),
+            summaryLabel.topAnchor.constraint(equalTo: summaryContainer.topAnchor, constant: 16),
+            summaryLabel.leadingAnchor.constraint(equalTo: summaryContainer.leadingAnchor, constant: 16),
+            summaryLabel.trailingAnchor.constraint(equalTo: summaryContainer.trailingAnchor, constant: -16),
+            summaryLabel.bottomAnchor.constraint(equalTo: summaryContainer.bottomAnchor, constant: -16),
             
             // Loading Indicator
-            loadingIndicator.centerXAnchor.constraint(equalTo: contentContainerView.centerXAnchor),
-            loadingIndicator.topAnchor.constraint(equalTo: contentContainerView.topAnchor, constant: 40)
+            loadingIndicator.centerXAnchor.constraint(equalTo: webViewContainer.centerXAnchor),
+            loadingIndicator.topAnchor.constraint(equalTo: webViewContainer.topAnchor, constant: 40)
         ])
         
         tabIndicatorLeadingConstraint = tabIndicatorView.leadingAnchor.constraint(equalTo: tabContainerView.leadingAnchor)
         tabIndicatorLeadingConstraint?.isActive = true
+        
+        // 컨테이너 바텀 제약 조건 설정
+        webViewContainerBottomConstraint = webViewContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        summaryContainerBottomConstraint = summaryContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        
+        // 초기 상태는 본문 탭이므로 webViewContainer를 활성화
+        webViewContainerBottomConstraint?.isActive = true
     }
     
     private func configureContent() {
@@ -433,8 +412,17 @@ class BlogDetailViewController: UIViewController {
         contentTabButton.isSelected = isContentTab
         summaryTabButton.isSelected = !isContentTab
         
-        webView.isHidden = !isContentTab
-        summaryView.isHidden = isContentTab
+        webViewContainer.isHidden = !isContentTab
+        summaryContainer.isHidden = isContentTab
+        
+        // contentView의 bottom을 적절한 컨테이너에 연결
+        webViewContainerBottomConstraint?.isActive = isContentTab
+        summaryContainerBottomConstraint?.isActive = !isContentTab
+        
+        // 요약 탭으로 전환할 때 스크롤을 상단으로 이동
+        if !isContentTab {
+            scrollView.setContentOffset(.zero, animated: animated)
+        }
         
         let indicatorOffset = isContentTab ? 0 : view.bounds.width / 2
         tabIndicatorLeadingConstraint?.constant = indicatorOffset
@@ -443,6 +431,8 @@ class BlogDetailViewController: UIViewController {
             UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0) {
                 self.view.layoutIfNeeded()
             }
+        } else {
+            view.layoutIfNeeded()
         }
     }
     
@@ -450,20 +440,6 @@ class BlogDetailViewController: UIViewController {
     
     @objc private func closeTapped() {
         dismiss(animated: true)
-    }
-}
-
-// MARK: - UICollectionViewDataSource
-
-extension BlogDetailViewController: UICollectionViewDataSource {
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return blogDetail.keywords.count
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "KeywordCell", for: indexPath) as! KeywordCell
-        cell.configure(with: blogDetail.keywords[indexPath.item])
-        return cell
     }
 }
 
@@ -486,46 +462,6 @@ extension BlogDetailViewController: WKNavigationDelegate {
     
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         showLoadError()
-    }
-}
-
-// MARK: - Keyword Cell
-
-class KeywordCell: UICollectionViewCell {
-    
-    private let label: UILabel = {
-        let label = UILabel()
-        label.font = .systemFont(ofSize: 14, weight: .medium)
-        label.textColor = .systemBlue
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        setupUI()
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    private func setupUI() {
-        contentView.backgroundColor = .systemBlue.withAlphaComponent(0.1)
-        contentView.layer.cornerRadius = 18
-        
-        contentView.addSubview(label)
-        
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            label.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
-        ])
-    }
-    
-    func configure(with keyword: String) {
-        label.text = "#\(keyword)"
     }
 }
 
@@ -559,7 +495,6 @@ struct BlogDetailViewControllerRepresentable: UIViewControllerRepresentable {
             author: "홍길동",
             date: "2025.11.11",
             url: "https://tech.kakao.com",
-            keywords: ["SwiftUI", "iOS", "개발", "WWDC"],
             summary: "2025년 WWDC에서 발표된 SwiftUI의 새로운 기능들을 자세히 살펴봅니다. 이번 업데이트에서는 성능 개선과 함께 더욱 강력한 UI 컴포넌트들이 추가되었습니다. 특히 새로운 애니메이션 시스템과 레이아웃 엔진은 더욱 부드러운 사용자 경험을 제공합니다.",
             fullContent: nil
         )
