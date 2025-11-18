@@ -54,7 +54,8 @@ class MainTabBarController: UITabBarController {
         let tabs: [(image: String, title: String)] = [
             ("house.fill", "홈"),
             ("square.grid.2x2.fill", "추천"),
-            ("bookmark.fill", "북마크")
+            ("bookmark.fill", "북마크"),
+            ("person.fill", "마이")
         ]
         
         for (index, tab) in tabs.enumerated() {
@@ -139,7 +140,12 @@ class MainTabBarController: UITabBarController {
         let bookmarkNav = UINavigationController(rootViewController: bookmarkVC)
         bookmarkNav.navigationBar.isHidden = true
         
-        viewControllers = [homeNav, recommendationNav, bookmarkNav]
+        // 마이페이지 탭
+        let myPageVC = MyPageViewController()
+        let myPageNav = UINavigationController(rootViewController: myPageVC)
+        myPageNav.navigationBar.isHidden = true
+        
+        viewControllers = [homeNav, recommendationNav, bookmarkNav, myPageNav]
     }
 }
 

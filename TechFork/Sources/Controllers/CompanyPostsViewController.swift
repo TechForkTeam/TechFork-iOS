@@ -4,7 +4,7 @@ import UIKit
 
 class CompanyPostsViewController: UIViewController {
     
-    // MARK: - UI Components
+    // MARK: - UI Components (View)
     
     private let filterScrollView: UIScrollView = {
         let scrollView = UIScrollView()
@@ -29,10 +29,10 @@ class CompanyPostsViewController: UIViewController {
         return tableView
     }()
     
-    // MARK: - Properties
+    // MARK: - Properties (Model)
     
-    private var allPosts: [BlogPost]
-    private var filteredPosts: [BlogPost]
+    private var allPosts: [BlogPost]  // Model
+    private var filteredPosts: [BlogPost]  // Model (필터링된 상태)
     private let companies = ["전체", "카카오", "쿠팡", "네이버", "배달의민족", "토스"]
     private var selectedCompany: String = "전체"
     
@@ -48,7 +48,7 @@ class CompanyPostsViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
     
-    // MARK: - Lifecycle
+    // MARK: - Lifecycle (Controller)
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -57,16 +57,14 @@ class CompanyPostsViewController: UIViewController {
         setupFilters()
     }
     
-    // MARK: - Setup
+    // MARK: - Setup (Controller)
     
     private func setupUI() {
         view.backgroundColor = .systemBackground
         title = "기업별 게시글"
         
-        // 네비게이션 바 설정
         navigationItem.largeTitleDisplayMode = .never
         
-        // 닫기 버튼
         let closeButton = UIBarButtonItem(
             image: UIImage(systemName: "xmark"),
             style: .plain,
@@ -137,7 +135,7 @@ class CompanyPostsViewController: UIViewController {
         }
     }
     
-    // MARK: - Actions
+    // MARK: - Actions (Controller)
     
     @objc private func closeTapped() {
         dismiss(animated: true)
@@ -148,24 +146,30 @@ class CompanyPostsViewController: UIViewController {
         
         selectedCompany = company
         
-        // 모든 버튼 스타일 초기화
+        // View 업데이트
         filterStackView.arrangedSubviews.forEach { view in
             if let button = view as? UIButton {
                 updateButtonStyle(button, isSelected: false)
             }
         }
-        
-        // 선택된 버튼 강조
         updateButtonStyle(sender, isSelected: true)
         
-        // 필터링
+        // Model 업데이트 (비즈니스 로직)
+        filterPosts(by: company)
+        
+        // View 갱신
+        tableView.reloadData()
+    }
+    
+    // MARK: - Business Logic (Model)
+    
+    /// 비즈니스 로직: 게시글 필터링
+    private func filterPosts(by company: String) {
         if company == "전체" {
             filteredPosts = allPosts
         } else {
             filteredPosts = allPosts.filter { $0.blogName == company }
         }
-        
-        tableView.reloadData()
     }
 }
 

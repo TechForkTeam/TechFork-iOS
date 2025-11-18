@@ -432,8 +432,55 @@ class MyPageViewController: UIViewController {
             }
         }
         
-        let alert = UIAlertController(title: "준비 중", message: "이 기능은 준비 중입니다.", preferredStyle: .alert)
+        // 햅틱 피드백
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
+        // 어떤 셀이 탭되었는지 확인
+        if let titleLabel = cell.subviews.compactMap({ $0 as? UILabel }).first(where: { $0.font == .systemFont(ofSize: 16, weight: .regular) }),
+           let title = titleLabel.text {
+            
+            switch title {
+            case "관심 태그 관리":
+                // 관심 태그 관리 화면으로 이동
+                let interestTagsVC = InterestTagsManagementViewController()
+                let navController = UINavigationController(rootViewController: interestTagsVC)
+                navController.navigationBar.isHidden = true
+                navController.modalPresentationStyle = .fullScreen
+                present(navController, animated: true)
+                
+            case "이용약관":
+                showAlert(title: "이용약관", message: "이용약관 화면으로 이동합니다.")
+                
+            case "개인정보 처리방침":
+                showAlert(title: "개인정보 처리방침", message: "개인정보 처리방침 화면으로 이동합니다.")
+                
+            case "문의하기":
+                showContactOptions()
+                
+            default:
+                showAlert(title: "준비 중", message: "이 기능은 준비 중입니다.")
+            }
+        }
+    }
+    
+    private func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "확인", style: .default))
+        present(alert, animated: true)
+    }
+    
+    private func showContactOptions() {
+        let alert = UIAlertController(title: "문의하기", message: "문의 방법을 선택해주세요", preferredStyle: .actionSheet)
+        
+        alert.addAction(UIAlertAction(title: "이메일로 문의", style: .default) { _ in
+            // 이메일 앱 열기
+            if let url = URL(string: "mailto:support@techfork.com") {
+                UIApplication.shared.open(url)
+            }
+        })
+        
+        alert.addAction(UIAlertAction(title: "취소", style: .cancel))
         present(alert, animated: true)
     }
 }

@@ -3,37 +3,24 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 55;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		135EC4E9E651DEF23C0DE0D6 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9187A27960CB3FDB9EC9CA6B /* LoginViewController.swift */; };
 		138563EA77C71D17337C5A96 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 659FC8BA8294660818718CF9 /* Assets.xcassets */; };
 		18FAFABCCF81613ECF963264 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E860F35820045FD89212C21 /* ContentView.swift */; };
-		1C02F188295B156D4FBA8A09 /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9EAE61F70F9654C2A1FB2C /* OnboardingViewController.swift */; };
 		2E27BDF606748B5DE462A672 /* NSNeoRegular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D9FDACED3EFDF5653B4CA6EE /* NSNeoRegular.ttf */; };
 		300F3D008235416A94D1E454 /* NSNeoLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B31AAD682A7F01B5267E8CED /* NSNeoLight.ttf */; };
-		40A8E705D0B4DACE55270B86 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6C41A64A7ADAEBC4E6D64A8 /* NotificationViewController.swift */; };
 		4AA405709BEF71AB1EC964E3 /* TechForkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB930DE479F7AD6864B1402 /* TechForkApp.swift */; };
-		5C5DA3E7A8490BC3691AB899 /* RecentPostsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87FF2FEF4EED3C0463B2E1A8 /* RecentPostsViewController.swift */; };
-		770D7EA508DE2B2FE99C47BD /* CompanyPostsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933E22742961992467D81318 /* CompanyPostsViewController.swift */; };
 		78D67C3E57778E2619D37FF1 /* NSNeoBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F5F9B7812B3CE50A74647051 /* NSNeoBold.ttf */; };
-		7ED429F189906BCD23694F99 /* RecommendedPostsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1496037E2DF871C1E02262C4 /* RecommendedPostsViewController.swift */; };
 		804116038DFB87099351F595 /* TuistFonts+TechFork.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2EB57FA5AE575B1C3964C1 /* TuistFonts+TechFork.swift */; };
 		87E0C47DF58702854A24C352 /* TuistAssets+TechFork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 445F65A333681E660CEAB7D3 /* TuistAssets+TechFork.swift */; };
-		90EAA8DC3D7BF902DE15631B /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B73E339A56909FC0AA3A77 /* MainTabBarController.swift */; };
-		9717C85F1AD22B9C92437885 /* SearchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD42EC111842266D3DCD516 /* SearchViewController.swift */; };
 		9D737261C1C44B2CEDAFE531 /* TechForkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7C46C5F9486C2DD3E34228 /* TechForkTests.swift */; };
-		A6227A8D2291A77E758A6A6A /* AllPostsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9092BDF554227CECF8A468 /* AllPostsViewController.swift */; };
 		ABD3320634EB6F42A1BAC1BD /* Fonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AFE10829D988D89AA1D99BA /* Fonts.swift */; };
 		B8F81056DDF09E116846DF5C /* TuistBundle+TechFork.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FAA96EB54296F02283CED7 /* TuistBundle+TechFork.swift */; };
 		BD9CFBF8601CA102DF16FB06 /* NSNeoExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6013DD228C72BC7F4B5A7A8F /* NSNeoExtraBold.ttf */; };
-		BDBF53AE0736F8C33349B611 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9976A1F8D28734C680B71F13 /* MainViewController.swift */; };
 		BEBFC5F531356D24E12F3B9B /* NSNeoHeavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17FB466BA298019B7593DE09 /* NSNeoHeavy.ttf */; };
 		C5010124AEF443DA4C06BA8F /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1BF5E0B67624BCBBBEE16D /* SceneDelegate.swift */; };
-		C5BAC4415B301698ABD91F7A /* BlogDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276FB76AB07148CB7D8FA81B /* BlogDetailViewController.swift */; };
-		DA2FE07304A58D3542813843 /* MyPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFF006D263CDE067F177459 /* MyPageViewController.swift */; };
-		E726325C8E71A29B332F1881 /* RecommendationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C21874534F127081B6DD80 /* RecommendationViewController.swift */; };
 		FFEDE84596EB2DC641C3F150 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC19C519F87D4C4352505212 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -71,39 +58,33 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1496037E2DF871C1E02262C4 /* RecommendedPostsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendedPostsViewController.swift; sourceTree = "<group>"; };
 		17FB466BA298019B7593DE09 /* NSNeoHeavy.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoHeavy.ttf; sourceTree = "<group>"; };
-		276FB76AB07148CB7D8FA81B /* BlogDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlogDetailViewController.swift; sourceTree = "<group>"; };
-		2B9092BDF554227CECF8A468 /* AllPostsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllPostsViewController.swift; sourceTree = "<group>"; };
 		3D7C46C5F9486C2DD3E34228 /* TechForkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TechForkTests.swift; sourceTree = "<group>"; };
 		445F65A333681E660CEAB7D3 /* TuistAssets+TechFork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TuistAssets+TechFork.swift"; sourceTree = "<group>"; };
 		5E860F35820045FD89212C21 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6013DD228C72BC7F4B5A7A8F /* NSNeoExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoExtraBold.ttf; sourceTree = "<group>"; };
 		659FC8BA8294660818718CF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6AFE10829D988D89AA1D99BA /* Fonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fonts.swift; sourceTree = "<group>"; };
-		6BD42EC111842266D3DCD516 /* SearchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewController.swift; sourceTree = "<group>"; };
 		81465D5A5608ADF822BAE688 /* TechFork.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TechFork.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		87FF2FEF4EED3C0463B2E1A8 /* RecentPostsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentPostsViewController.swift; sourceTree = "<group>"; };
 		8C1BF5E0B67624BCBBBEE16D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		90B73E339A56909FC0AA3A77 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
-		9187A27960CB3FDB9EC9CA6B /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
-		933E22742961992467D81318 /* CompanyPostsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyPostsViewController.swift; sourceTree = "<group>"; };
-		9976A1F8D28734C680B71F13 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		B31AAD682A7F01B5267E8CED /* NSNeoLight.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoLight.ttf; sourceTree = "<group>"; };
-		B8C21874534F127081B6DD80 /* RecommendationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendationViewController.swift; sourceTree = "<group>"; };
 		CC19C519F87D4C4352505212 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		CCB930DE479F7AD6864B1402 /* TechForkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TechForkApp.swift; sourceTree = "<group>"; };
-		D6C41A64A7ADAEBC4E6D64A8 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
 		D76B380C0E37140339B7E253 /* TechForkTests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "TechForkTests-Info.plist"; sourceTree = "<group>"; };
 		D9FDACED3EFDF5653B4CA6EE /* NSNeoRegular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoRegular.ttf; sourceTree = "<group>"; };
 		E39D74B4712EC483B56FB35E /* TechForkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TechForkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		EAFF006D263CDE067F177459 /* MyPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPageViewController.swift; sourceTree = "<group>"; };
-		EE9EAE61F70F9654C2A1FB2C /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewController.swift; sourceTree = "<group>"; };
 		F4FAA96EB54296F02283CED7 /* TuistBundle+TechFork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TuistBundle+TechFork.swift"; sourceTree = "<group>"; };
 		F5F9B7812B3CE50A74647051 /* NSNeoBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NSNeoBold.ttf; sourceTree = "<group>"; };
 		FE2EB57FA5AE575B1C3964C1 /* TuistFonts+TechFork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TuistFonts+TechFork.swift"; sourceTree = "<group>"; };
 		FE736E8D4262584AE98F554F /* TechFork-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "TechFork-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A0761FAE2ECC63110097AA95 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
+		A0761FAF2ECC631B0097AA95 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
+		A0761FB02ECC63210097AA95 /* Controllers */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Controllers; sourceTree = "<group>"; };
+		A0761FE72ECCE0CE0097AA95 /* Protocols */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Protocols; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		2D62FAF03134EE2B662C38C7 /* Frameworks */ = {
@@ -227,22 +208,13 @@
 		F58612EF11CF4E26D9F575E6 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				A0761FE72ECCE0CE0097AA95 /* Protocols */,
+				A0761FB02ECC63210097AA95 /* Controllers */,
+				A0761FAF2ECC631B0097AA95 /* Views */,
+				A0761FAE2ECC63110097AA95 /* Models */,
 				010A04FB32AF34151995B845 /* SharedComponents */,
-				2B9092BDF554227CECF8A468 /* AllPostsViewController.swift */,
-				276FB76AB07148CB7D8FA81B /* BlogDetailViewController.swift */,
-				933E22742961992467D81318 /* CompanyPostsViewController.swift */,
 				5E860F35820045FD89212C21 /* ContentView.swift */,
-				9187A27960CB3FDB9EC9CA6B /* LoginViewController.swift */,
-				90B73E339A56909FC0AA3A77 /* MainTabBarController.swift */,
-				9976A1F8D28734C680B71F13 /* MainViewController.swift */,
-				EAFF006D263CDE067F177459 /* MyPageViewController.swift */,
-				D6C41A64A7ADAEBC4E6D64A8 /* NotificationViewController.swift */,
-				EE9EAE61F70F9654C2A1FB2C /* OnboardingViewController.swift */,
-				87FF2FEF4EED3C0463B2E1A8 /* RecentPostsViewController.swift */,
-				B8C21874534F127081B6DD80 /* RecommendationViewController.swift */,
-				1496037E2DF871C1E02262C4 /* RecommendedPostsViewController.swift */,
 				8C1BF5E0B67624BCBBBEE16D /* SceneDelegate.swift */,
-				6BD42EC111842266D3DCD516 /* SearchViewController.swift */,
 				CCB930DE479F7AD6864B1402 /* TechForkApp.swift */,
 			);
 			path = Sources;
@@ -293,6 +265,12 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A0761FAE2ECC63110097AA95 /* Models */,
+				A0761FAF2ECC631B0097AA95 /* Views */,
+				A0761FB02ECC63210097AA95 /* Controllers */,
+				A0761FE72ECCE0CE0097AA95 /* Protocols */,
 			);
 			name = TechFork;
 			packageProductDependencies = (
@@ -365,21 +343,8 @@
 				87E0C47DF58702854A24C352 /* TuistAssets+TechFork.swift in Sources */,
 				B8F81056DDF09E116846DF5C /* TuistBundle+TechFork.swift in Sources */,
 				804116038DFB87099351F595 /* TuistFonts+TechFork.swift in Sources */,
-				A6227A8D2291A77E758A6A6A /* AllPostsViewController.swift in Sources */,
-				C5BAC4415B301698ABD91F7A /* BlogDetailViewController.swift in Sources */,
-				770D7EA508DE2B2FE99C47BD /* CompanyPostsViewController.swift in Sources */,
 				18FAFABCCF81613ECF963264 /* ContentView.swift in Sources */,
-				135EC4E9E651DEF23C0DE0D6 /* LoginViewController.swift in Sources */,
-				90EAA8DC3D7BF902DE15631B /* MainTabBarController.swift in Sources */,
-				BDBF53AE0736F8C33349B611 /* MainViewController.swift in Sources */,
-				DA2FE07304A58D3542813843 /* MyPageViewController.swift in Sources */,
-				40A8E705D0B4DACE55270B86 /* NotificationViewController.swift in Sources */,
-				1C02F188295B156D4FBA8A09 /* OnboardingViewController.swift in Sources */,
-				5C5DA3E7A8490BC3691AB899 /* RecentPostsViewController.swift in Sources */,
-				E726325C8E71A29B332F1881 /* RecommendationViewController.swift in Sources */,
-				7ED429F189906BCD23694F99 /* RecommendedPostsViewController.swift in Sources */,
 				C5010124AEF443DA4C06BA8F /* SceneDelegate.swift in Sources */,
-				9717C85F1AD22B9C92437885 /* SearchViewController.swift in Sources */,
 				ABD3320634EB6F42A1BAC1BD /* Fonts.swift in Sources */,
 				4AA405709BEF71AB1EC964E3 /* TechForkApp.swift in Sources */,
 			);
@@ -422,10 +387,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
-					"$(inherited)",
-					DEBUG,
-				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_COMPILATION_MODE = singlefile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -453,10 +415,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
-					"$(inherited)",
-					DEBUG,
-				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_COMPILATION_MODE = singlefile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
