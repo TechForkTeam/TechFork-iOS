@@ -1,8 +1,14 @@
 import UIKit
+import RxSwift
 
 // MARK: - Company Posts View Controller (기업별 게시글)
 
 class CompanyPostsViewController: UIViewController {
+    
+    // MARK: - Services
+    
+    private let postService = PostService<NetworkProvider<PostAPI>>()
+    private let disposeBag = DisposeBag()
     
     // MARK: - UI Components (View)
     
@@ -29,18 +35,25 @@ class CompanyPostsViewController: UIViewController {
         return tableView
     }()
     
+    private let loadingIndicator: UIActivityIndicatorView = {
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.hidesWhenStopped = true
+        indicator.translatesAutoresizingMaskIntoConstraints = false
+        return indicator
+    }()
+    
     // MARK: - Properties (Model)
     
-    private var allPosts: [BlogPost]  // Model
-    private var filteredPosts: [BlogPost]  // Model (필터링된 상태)
-    private let companies = ["전체", "카카오", "쿠팡", "네이버", "배달의민족", "토스"]
+    private var posts: [BlogPost] = []
+    private var companies: [String] = ["전체"]
     private var selectedCompany: String = "전체"
+    private var lastPostId: Int?
+    private var hasNext = true
+    private var isLoading = false
     
     // MARK: - Initialization
     
-    init(posts: [BlogPost]) {
-        self.allPosts = posts
-        self.filteredPosts = posts
+    init() {
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -54,7 +67,7 @@ class CompanyPostsViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
         setupTableView()
-        setupFilters()
+        loadCompanies()
     }
     
     // MARK: - Setup (Controller)
@@ -76,6 +89,7 @@ class CompanyPostsViewController: UIViewController {
         view.addSubview(filterScrollView)
         filterScrollView.addSubview(filterStackView)
         view.addSubview(tableView)
+        view.addSubview(loadingIndicator)
         
         NSLayoutConstraint.activate([
             filterScrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
@@ -92,7 +106,10 @@ class CompanyPostsViewController: UIViewController {
             tableView.topAnchor.constraint(equalTo: filterScrollView.bottomAnchor, constant: 8),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            
+            loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            loadingIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
     }
     
@@ -103,6 +120,9 @@ class CompanyPostsViewController: UIViewController {
     }
     
     private func setupFilters() {
+        // 기존 버튼 제거
+        filterStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        
         companies.forEach { company in
             let button = createFilterButton(title: company)
             filterStackView.addArrangedSubview(button)
@@ -112,6 +132,130 @@ class CompanyPostsViewController: UIViewController {
         if let firstButton = filterStackView.arrangedSubviews.first as? UIButton {
             updateButtonStyle(firstButton, isSelected: true)
         }
+    }
+    
+    // MARK: - API Calls
+    
+    private func loadCompanies() {
+        loadingIndicator.startAnimating()
+        
+        postService.getCompanies()
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] response in
+                    guard let self = self else { return }
+                    self.companies = ["전체"] + response
+                    self.setupFilters()
+                    self.loadPosts()
+                },
+                onFailure: { [weak self] error in
+                    self?.loadingIndicator.stopAnimating()
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
+    }
+    
+    private func loadPosts() {
+        guard !isLoading else { return }
+        
+        isLoading = true
+        loadingIndicator.startAnimating()
+        
+        if selectedCompany == "전체" {
+            postService.getRecentPosts(sortBy: .latest, lastPostId: nil, size: 20)
+                .observe(on: MainScheduler.instance)
+                .subscribe(
+                    onSuccess: { [weak self] response in
+                        guard let self = self else { return }
+                        self.posts = response.posts.map { $0.toBlogPost() }
+                        self.lastPostId = response.lastPostId
+                        self.hasNext = response.hasNext
+                        self.isLoading = false
+                        self.loadingIndicator.stopAnimating()
+                        self.tableView.reloadData()
+                    },
+                    onFailure: { [weak self] error in
+                        self?.isLoading = false
+                        self?.loadingIndicator.stopAnimating()
+                        self?.showError(error)
+                    }
+                )
+                .disposed(by: disposeBag)
+        } else {
+            postService.getPostsByCompany(company: selectedCompany, lastPostId: nil, size: 20)
+                .observe(on: MainScheduler.instance)
+                .subscribe(
+                    onSuccess: { [weak self] response in
+                        guard let self = self else { return }
+                        self.posts = response.posts.map { $0.toBlogPost() }
+                        self.lastPostId = response.lastPostId
+                        self.hasNext = response.hasNext
+                        self.isLoading = false
+                        self.loadingIndicator.stopAnimating()
+                        self.tableView.reloadData()
+                    },
+                    onFailure: { [weak self] error in
+                        self?.isLoading = false
+                        self?.loadingIndicator.stopAnimating()
+                        self?.showError(error)
+                    }
+                )
+                .disposed(by: disposeBag)
+        }
+    }
+    
+    private func loadMorePosts() {
+        guard !isLoading, hasNext else { return }
+        
+        isLoading = true
+        
+        if selectedCompany == "전체" {
+            postService.getRecentPosts(sortBy: .latest, lastPostId: lastPostId, size: 20)
+                .observe(on: MainScheduler.instance)
+                .subscribe(
+                    onSuccess: { [weak self] response in
+                        guard let self = self else { return }
+                        let newPosts = response.posts.map { $0.toBlogPost() }
+                        self.posts.append(contentsOf: newPosts)
+                        self.lastPostId = response.lastPostId
+                        self.hasNext = response.hasNext
+                        self.isLoading = false
+                        self.tableView.reloadData()
+                    },
+                    onFailure: { [weak self] error in
+                        self?.isLoading = false
+                        self?.showError(error)
+                    }
+                )
+                .disposed(by: disposeBag)
+        } else {
+            postService.getPostsByCompany(company: selectedCompany, lastPostId: lastPostId, size: 20)
+                .observe(on: MainScheduler.instance)
+                .subscribe(
+                    onSuccess: { [weak self] response in
+                        guard let self = self else { return }
+                        let newPosts = response.posts.map { $0.toBlogPost() }
+                        self.posts.append(contentsOf: newPosts)
+                        self.lastPostId = response.lastPostId
+                        self.hasNext = response.hasNext
+                        self.isLoading = false
+                        self.tableView.reloadData()
+                    },
+                    onFailure: { [weak self] error in
+                        self?.isLoading = false
+                        self?.showError(error)
+                    }
+                )
+                .disposed(by: disposeBag)
+        }
+    }
+    
+    private func showError(_ error: Error) {
+        let message = (error as? NetworkError)?.localizedDescription ?? error.localizedDescription
+        let alert = UIAlertController(title: "오류", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "확인", style: .default))
+        present(alert, animated: true)
     }
     
     private func createFilterButton(title: String) -> UIButton {
@@ -154,22 +298,10 @@ class CompanyPostsViewController: UIViewController {
         }
         updateButtonStyle(sender, isSelected: true)
         
-        // Model 업데이트 (비즈니스 로직)
-        filterPosts(by: company)
-        
-        // View 갱신
-        tableView.reloadData()
-    }
-    
-    // MARK: - Business Logic (Model)
-    
-    /// 비즈니스 로직: 게시글 필터링
-    private func filterPosts(by company: String) {
-        if company == "전체" {
-            filteredPosts = allPosts
-        } else {
-            filteredPosts = allPosts.filter { $0.blogName == company }
-        }
+        // 새로운 회사로 게시글 로드
+        lastPostId = nil
+        hasNext = true
+        loadPosts()
     }
 }
 
@@ -178,7 +310,7 @@ class CompanyPostsViewController: UIViewController {
 extension CompanyPostsViewController: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return filteredPosts.count
+        return posts.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -186,16 +318,27 @@ extension CompanyPostsViewController: UITableViewDelegate, UITableViewDataSource
             return UITableViewCell()
         }
         
-        let post = filteredPosts[indexPath.row]
+        let post = posts[indexPath.row]
         cell.configure(with: post)
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let post = filteredPosts[indexPath.row]
-        print("선택된 글: \(post.title)")
-        // TODO: 상세 화면으로 이동
+        let post = posts[indexPath.row]
+        
+        let detailVC = PostDetailViewController(post: post)
+        navigationController?.pushViewController(detailVC, animated: true)
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let height = scrollView.frame.size.height
+        
+        if offsetY > contentHeight - height - 100 {
+            loadMorePosts()
+        }
     }
 }
 
@@ -207,24 +350,11 @@ import SwiftUI
 @available(iOS 13.0, *)
 struct CompanyPostsViewController_Previews: PreviewProvider {
     static var previews: some View {
-        let mockPosts = [
-            BlogPost(
-                id: "1",
-                blogName: "카카오",
-                blogIconColor: .systemYellow,
-                title: "카카오 기술 블로그",
-                summary: "카카오의 기술을 소개합니다...",
-                author: "카카오",
-                date: "3일 전",
-                tags: ["Swift"]
-            )
-        ]
-        
         Group {
-            CompanyPostsViewControllerRepresentable(posts: mockPosts)
+            CompanyPostsViewControllerRepresentable()
                 .previewDisplayName("기업별 게시글")
             
-            CompanyPostsViewControllerRepresentable(posts: mockPosts)
+            CompanyPostsViewControllerRepresentable()
                 .preferredColorScheme(.dark)
                 .previewDisplayName("기업별 게시글 - 다크모드")
         }
@@ -233,10 +363,8 @@ struct CompanyPostsViewController_Previews: PreviewProvider {
 
 @available(iOS 13.0, *)
 struct CompanyPostsViewControllerRepresentable: UIViewControllerRepresentable {
-    let posts: [BlogPost]
-    
     func makeUIViewController(context: Context) -> UINavigationController {
-        let vc = CompanyPostsViewController(posts: posts)
+        let vc = CompanyPostsViewController()
         return UINavigationController(rootViewController: vc)
     }
     

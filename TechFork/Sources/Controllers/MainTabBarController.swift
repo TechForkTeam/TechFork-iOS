@@ -1,4 +1,5 @@
 import UIKit
+import RxSwift
 
 // MARK: - Main Tab Bar Controller
 
@@ -128,22 +129,22 @@ class MainTabBarController: UITabBarController {
         // 홈 탭
         let homeVC = MainViewController()
         let homeNav = UINavigationController(rootViewController: homeVC)
-        homeNav.navigationBar.isHidden = true
+        homeNav.setNavigationBarHidden(true, animated: false)
         
         // 추천 탭
         let recommendationVC = RecommendationViewController()
         let recommendationNav = UINavigationController(rootViewController: recommendationVC)
-        recommendationNav.navigationBar.isHidden = true
+        recommendationNav.setNavigationBarHidden(true, animated: false)
         
         // 북마크 탭
         let bookmarkVC = BookmarkViewController()
         let bookmarkNav = UINavigationController(rootViewController: bookmarkVC)
-        bookmarkNav.navigationBar.isHidden = true
+        bookmarkNav.setNavigationBarHidden(true, animated: false)
         
         // 마이페이지 탭
         let myPageVC = MyPageViewController()
         let myPageNav = UINavigationController(rootViewController: myPageVC)
-        myPageNav.navigationBar.isHidden = true
+        myPageNav.setNavigationBarHidden(true, animated: false)
         
         viewControllers = [homeNav, recommendationNav, bookmarkNav, myPageNav]
     }
@@ -153,9 +154,18 @@ class MainTabBarController: UITabBarController {
 
 class BookmarkViewController: UIViewController {
     
+    // MARK: - Services
+    
+    private let activityService = ActivityService<NetworkProvider<ActivityAPI>>()
+    private let disposeBag = DisposeBag()
+    
     // MARK: - Properties
     
     private var bookmarkedPosts: [BlogPost] = []
+    private var bookmarkIds: [String: Int] = [:] // postId -> bookmarkId
+    private var lastBookmarkId: Int?
+    private var hasNext = true
+    private var isLoading = false
     
     // MARK: - UI Components
     
@@ -232,12 +242,11 @@ class BookmarkViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
         setupTableView()
-        loadMockData()
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        updateCountLabel()
+        loadBookmarks()
     }
     
     // MARK: - Setup
@@ -300,82 +309,90 @@ class BookmarkViewController: UIViewController {
     
     // MARK: - Data
     
-    private func loadMockData() {
-        // 목데이터 추가
-        bookmarkedPosts = [
-            BlogPost(
-                id: "bookmark1",
-                blogName: "카카오",
-                blogIconColor: .systemYellow,
-                title: "Kotlin 코루틴의 동작 원리 이해하기",
-                summary: "Kotlin 코루틴의 내부 동작 원리와 실제 사용 사례를 자세히 알아봅니다. Dispatcher의 역할과 Job의 생명주기를 이해하면 더 효율적인 비동기 프로그래밍이 가능합니다.",
-                author: "카카오 기술블로그",
-                date: "1주 전",
-                tags: ["Kotlin", "Android", "코루틴"]
-            ),
-            BlogPost(
-                id: "bookmark2",
-                blogName: "네이버",
-                blogIconColor: .systemGreen,
-                title: "대용량 트래픽 처리를 위한 Redis 활용 전략",
-                summary: "네이버에서 실제로 사용하는 Redis 활용 방법과 캐싱 전략을 공유합니다. 메모리 최적화와 장애 대응 방법도 함께 다룹니다.",
-                author: "네이버 D2",
-                date: "2주 전",
-                tags: ["Redis", "Backend", "인프라"]
-            ),
-            BlogPost(
-                id: "bookmark3",
-                blogName: "우아한형제들",
-                blogIconColor: .systemCyan,
-                title: "SwiftUI로 구현하는 복잡한 애니메이션",
-                summary: "배민 앱의 복잡한 애니메이션을 SwiftUI로 구현하는 방법을 소개합니다. matchedGeometryEffect와 커스텀 트랜지션 활용법을 알아봅니다.",
-                author: "우아한형제들 기술블로그",
-                date: "3주 전",
-                tags: ["SwiftUI", "iOS", "Animation"]
-            ),
-            BlogPost(
-                id: "bookmark4",
-                blogName: "토스",
-                blogIconColor: .systemBlue,
-                title: "TypeScript로 안전한 API 설계하기",
-                summary: "토스의 프론트엔드 팀이 사용하는 TypeScript 타입 설계 패턴과 API 클라이언트 구현 방법을 공유합니다.",
-                author: "토스 기술블로그",
-                date: "4주 전",
-                tags: ["TypeScript", "Frontend", "API"]
-            ),
-            BlogPost(
-                id: "bookmark5",
-                blogName: "당근마켓",
-                blogIconColor: .systemOrange,
-                title: "Flutter 앱 성능 최적화 실전 가이드",
-                summary: "당근마켓 앱의 성능을 개선한 실제 사례를 소개합니다. 메모리 누수 해결부터 렌더링 최적화까지 다양한 팁을 공유합니다.",
-                author: "당근마켓 기술블로그",
-                date: "1개월 전",
-                tags: ["Flutter", "성능최적화", "Mobile"]
-            ),
-            BlogPost(
-                id: "bookmark6",
-                blogName: "라인",
-                blogIconColor: .systemGreen,
-                title: "Kubernetes 클러스터 운영 노하우",
-                summary: "LINE에서 운영하는 대규모 Kubernetes 클러스터의 관리 방법과 트러블슈팅 경험을 공유합니다.",
-                author: "라인 기술블로그",
-                date: "1개월 전",
-                tags: ["Kubernetes", "DevOps", "인프라"]
-            ),
-            BlogPost(
-                id: "bookmark7",
-                blogName: "넷플릭스",
-                blogIconColor: .systemRed,
-                title: "마이크로서비스 아키텍처 전환기",
-                summary: "넷플릭스의 마이크로서비스 아키텍처로의 전환 경험과 교훈을 정리했습니다. 서비스 분리 전략과 배포 자동화 방법을 소개합니다.",
-                author: "Netflix Tech Blog",
-                date: "2개월 전",
-                tags: ["Architecture", "MSA", "Backend"]
-            )
-        ]
+    private func loadBookmarks() {
+        guard !isLoading else { return }
         
-        updateUI()
+        isLoading = true
+        
+        activityService.getBookmarks(lastBookmarkId: nil as Int?, size: 20)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] (response: BookmarksResponse) in
+                    guard let self = self else { return }
+                    
+                    self.bookmarkedPosts = response.bookmarks.map { bookmark in
+                        self.bookmarkIds[String(bookmark.postId)] = bookmark.bookmarkId
+                        return BlogPost(
+                            id: String(bookmark.postId),
+                            blogName: bookmark.companyName,
+                            blogIconColor: .systemBlue,
+                            title: bookmark.title,
+                            summary: "",
+                            author: bookmark.companyName,
+                            date: bookmark.publishedAt,
+                            tags: [],
+                            url: bookmark.url,
+                            isBookmarked: true
+                        )
+                    }
+                    self.lastBookmarkId = response.lastBookmarkId
+                    self.hasNext = response.hasNext
+                    self.isLoading = false
+                    self.updateUI()
+                },
+                onFailure: { [weak self] (error: Error) in
+                    self?.isLoading = false
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
+    }
+    
+    private func loadMoreBookmarks() {
+        guard !isLoading, hasNext else { return }
+        
+        isLoading = true
+        
+        activityService.getBookmarks(lastBookmarkId: lastBookmarkId, size: 20)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] (response: BookmarksResponse) in
+                    guard let self = self else { return }
+                    
+                    let newPosts = response.bookmarks.map { bookmark -> BlogPost in
+                        self.bookmarkIds[String(bookmark.postId)] = bookmark.bookmarkId
+                        return BlogPost(
+                            id: String(bookmark.postId),
+                            blogName: bookmark.companyName,
+                            blogIconColor: .systemBlue,
+                            title: bookmark.title,
+                            summary: "",
+                            author: bookmark.companyName,
+                            date: bookmark.publishedAt,
+                            tags: [],
+                            url: bookmark.url,
+                            isBookmarked: true
+                        )
+                    }
+                    self.bookmarkedPosts.append(contentsOf: newPosts)
+                    self.lastBookmarkId = response.lastBookmarkId
+                    self.hasNext = response.hasNext
+                    self.isLoading = false
+                    self.tableView.reloadData()
+                },
+                onFailure: { [weak self] (error: Error) in
+                    self?.isLoading = false
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
+    }
+    
+    private func showError(_ error: Error) {
+        let message = (error as? NetworkError)?.localizedDescription ?? error.localizedDescription
+        let alert = UIAlertController(title: "오류", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "확인", style: .default))
+        present(alert, animated: true)
     }
     
     private func updateUI() {
@@ -393,8 +410,26 @@ class BookmarkViewController: UIViewController {
     // MARK: - Actions
     
     private func removeBookmark(at index: Int) {
-        bookmarkedPosts.remove(at: index)
-        updateUI()
+        let post = bookmarkedPosts[index]
+        guard let postId = Int(post.id) else {
+            bookmarkedPosts.remove(at: index)
+            updateUI()
+            return
+        }
+        
+        activityService.deleteBookmark(postId: postId)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] _ in
+                    self?.bookmarkedPosts.remove(at: index)
+                    self?.bookmarkIds.removeValue(forKey: post.id)
+                    self?.updateUI()
+                },
+                onFailure: { [weak self] error in
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
     }
 }
 
@@ -419,8 +454,9 @@ extension BookmarkViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let post = bookmarkedPosts[indexPath.row]
-        print("선택된 북마크: \(post.title)")
-        // TODO: 상세 화면으로 이동
+        
+        let detailVC = PostDetailViewController(post: post)
+        navigationController?.pushViewController(detailVC, animated: true)
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {

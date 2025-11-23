@@ -151,8 +151,9 @@ extension RecentPostsViewController: UITableViewDelegate, UITableViewDataSource 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let post = sortedPosts[indexPath.row]
-        print("선택된 글: \(post.title)")
-        // TODO: 상세 화면으로 이동
+        
+        let detailVC = PostDetailViewController(post: post)
+        navigationController?.pushViewController(detailVC, animated: true)
     }
 }
 
