@@ -1,4 +1,5 @@
 import UIKit
+import RxSwift
 
 // MARK: - Onboarding View Controller
 
@@ -6,6 +7,13 @@ class OnboardingViewController: UIViewController {
     
     // MARK: - Properties
     
+    private let onboardingService: OnboardingServiceProtocol
+    private let disposeBag = DisposeBag()
+    
+    // API에서 받아온 카테고리
+    private var apiCategories: [InterestCategory] = []
+    
+    // 로컬 카테고리 (API 실패 시 fallback)
     private let categories: [Category] = [
         Category(id: "ios", name: "iOS", subcategories: ["Swift", "SwiftUI", "UIKit", "Xcode"]),
         Category(id: "backend", name: "백엔드", subcategories: ["Java", "Spring", "Node.js", "Python", "Django"]),
@@ -141,12 +149,89 @@ class OnboardingViewController: UIViewController {
         return label
     }()
     
+    // MARK: - Init
+    
+    init(onboardingService: OnboardingServiceProtocol = OnboardingService()) {
+        self.onboardingService = onboardingService
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        self.onboardingService = OnboardingService()
+        super.init(coder: coder)
+    }
+    
     // MARK: - Lifecycle
     
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupCollectionView()
+        fetchInterests()
+    }
+    
+    // MARK: - Network
+    
+    private func fetchInterests() {
+        onboardingService.getInterests()
+            .observe(on: MainScheduler.instance)
+            .subscribe(onSuccess: { [weak self] categories in
+                self?.apiCategories = categories
+                self?.categoryCollectionView.reloadData()
+            }, onFailure: { error in
+                print("❌ Failed to fetch interests: \(error)")
+                // fallback으로 로컬 카테고리 사용
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    private func saveInterests() {
+        // 선택된 데이터를 API 형식으로 변환
+        var interestsToSave: [UserInterest] = []
+        
+        if !apiCategories.isEmpty {
+            // API 카테고리 기반으로 저장
+            for category in apiCategories {
+                let selectedKeywords = category.keywords
+                    .filter { selectedSubcategories.contains($0.displayName) }
+                    .map { $0.keyword }
+                
+                if !selectedKeywords.isEmpty {
+                    interestsToSave.append(UserInterest(category: category.category, keywords: selectedKeywords))
+                }
+            }
+        } else {
+            // 로컬 카테고리 기반으로 저장 (fallback)
+            for categoryId in selectedCategories {
+                if let category = categories.first(where: { $0.id == categoryId }) {
+                    let keywords = category.subcategories.filter { selectedSubcategories.contains($0) }
+                    if !keywords.isEmpty {
+                        interestsToSave.append(UserInterest(category: category.id.uppercased(), keywords: keywords))
+                    }
+                }
+            }
+        }
+        
+        onboardingService.saveInterests(interestsToSave)
+            .observe(on: MainScheduler.instance)
+            .subscribe(onSuccess: { [weak self] in
+                print("✅ Interests saved successfully")
+                self?.navigateToMain()
+            }, onFailure: { [weak self] error in
+                print("❌ Failed to save interests: \(error)")
+                // 저장 실패해도 메인으로 이동 (선택 사항)
+                self?.navigateToMain()
+            })
+            .disposed(by: disposeBag)
+    }
+    
+    private func navigateToMain() {
+        let tabBarController = MainTabBarController()
+        if let windowScene = view.window?.windowScene,
+           let window = windowScene.windows.first {
+            window.rootViewController = tabBarController
+            UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: nil)
+        }
     }
     
     // MARK: - Setup

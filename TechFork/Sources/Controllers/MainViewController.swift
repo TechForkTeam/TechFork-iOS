@@ -1,8 +1,14 @@
 import UIKit
+import RxSwift
 
 // MARK: - Main View Controller
 
 class MainViewController: UIViewController {
+    
+    // MARK: - Services
+    
+    private let postService = PostService<NetworkProvider<PostAPI>>()
+    private let disposeBag = DisposeBag()
     
     // MARK: - UI Components
     
@@ -39,8 +45,9 @@ class MainViewController: UIViewController {
     private var filteredPosts: [BlogPost] = []
     private var recommendedPosts: [BlogPost] = []
     private var recentPosts: [BlogPost] = []
-    private let filters = ["카카오", "쿠팡", "네이버", "배달의민족", "토스"]
+    private var companies: [String] = []
     private var selectedFilter: String?
+    private var isLoading = false
     
     // MARK: - Lifecycle
     
@@ -48,8 +55,7 @@ class MainViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
         setupTableView()
-        setupFilters()
-        loadMockData()
+        loadData()
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -122,182 +128,91 @@ class MainViewController: UIViewController {
             // 선택된 버튼 스타일 업데이트
             button.backgroundColor = .systemBlue
             button.setTitleColor(.white, for: .normal)
-            filteredPosts = blogPosts.filter { post in
-                post.blogName == title
-            }
+            
+            // 선택된 회사의 게시글 로드
+            loadPostsByCompany(title)
         }
         
         tableView.reloadData()
     }
     
+    // MARK: - Data Loading
+    
+    private func loadData() {
+        isLoading = true
+        
+        // 회사 목록 로드
+        postService.getCompanies()
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] companies in
+                    self?.companies = companies
+                    self?.tableView.reloadData()
+                },
+                onFailure: { error in
+                    print("Failed to load companies: \(error)")
+                }
+            )
+            .disposed(by: disposeBag)
+        
+        // 최근 게시글 로드
+        postService.getRecentPosts(sortBy: PostSortType.latest, lastPostId: nil as Int?, size: 10)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] (response: PostsResponse) in
+                    self?.recentPosts = response.posts.map { $0.toBlogPost() }
+                    self?.blogPosts = response.posts.map { $0.toBlogPost() }
+                    self?.filteredPosts = self?.blogPosts ?? []
+                    self?.isLoading = false
+                    self?.tableView.reloadData()
+                },
+                onFailure: { [weak self] (error: Error) in
+                    self?.isLoading = false
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
+        
+        // 인기 게시글 (추천)
+        postService.getRecentPosts(sortBy: PostSortType.popular, lastPostId: nil as Int?, size: 10)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] (response: PostsResponse) in
+                    self?.recommendedPosts = response.posts.map { $0.toBlogPost() }
+                    self?.tableView.reloadData()
+                },
+                onFailure: { (error: Error) in
+                    print("Failed to load recommended posts: \(error)")
+                }
+            )
+            .disposed(by: disposeBag)
+    }
+    
+    private func loadPostsByCompany(_ company: String) {
+        postService.getPostsByCompany(company: company, lastPostId: nil as Int?, size: 20)
+            .observe(on: MainScheduler.instance)
+            .subscribe(
+                onSuccess: { [weak self] (response: PostsResponse) in
+                    self?.filteredPosts = response.posts.map { $0.toBlogPost() }
+                    self?.tableView.reloadData()
+                },
+                onFailure: { [weak self] (error: Error) in
+                    self?.showError(error)
+                }
+            )
+            .disposed(by: disposeBag)
+    }
+    
+    private func showError(_ error: Error) {
+        let message = (error as? NetworkError)?.localizedDescription ?? error.localizedDescription
+        let alert = UIAlertController(title: "오류", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "확인", style: .default))
+        present(alert, animated: true)
+    }
+    
     // MARK: - Data
     
-    private func loadMockData() {
-        blogPosts = [
-            BlogPost(
-                id: "1",
-                blogName: "카카오",
-                blogIconColor: .systemYellow,
-                title: "오픈 채팅방 모집 글이 바이럴광고가 되고있다는 감시된 오픈 모으 🔥",
-                summary: "모집광고가 바이럴광고로 오용되는 것을 감지하기 위해 우리 팀은 선정적인 표현이 담긴 광고성 모집글이 올라오는 것을 막기 위한...",
-                author: "카카오",
-                date: "3일 전",
-                tags: ["추천", "Swift"]
-            ),
-            BlogPost(
-                id: "2",
-                blogName: "쿠팡",
-                blogIconColor: .systemBlue,
-                title: "쿠팡의 새로운 배송 시스템 개발기",
-                summary: "더 빠르고 효율적인 배송을 위한 쿠팡의 기술적 도전과 혁신을 소개합니다...",
-                author: "쿠팡",
-                date: "1주 전",
-                tags: ["Swift", "iOS"]
-            ),
-            BlogPost(
-                id: "3",
-                blogName: "네이버",
-                blogIconColor: .systemGreen,
-                title: "네이버 웹툰 뷰어 최적화 과정",
-                summary: "수백만 사용자에게 더 나은 경험을 제공하기 위한 네이버 웹툰 팀의 최적화 여정...",
-                author: "네이버",
-                date: "5일 전",
-                tags: ["디자인"]
-            ),
-            BlogPost(
-                id: "4",
-                blogName: "배달의민족",
-                blogIconColor: .systemTeal,
-                title: "배민 앱의 새로운 UI/UX 개선",
-                summary: "사용자 중심의 디자인으로 더 나은 주문 경험을 만들기 위한 배민 디자인팀의 이야기...",
-                author: "배달의민족",
-                date: "2일 전",
-                tags: ["Android"]
-            ),
-            BlogPost(
-                id: "5",
-                blogName: "토스",
-                blogIconColor: .systemIndigo,
-                title: "토스의 금융 서비스 혁신과 기술",
-                summary: "간편하고 안전한 금융 서비스를 만들기 위한 토스의 기술적 접근...",
-                author: "토스",
-                date: "4일 전",
-                tags: ["Swift", "iOS"]
-            )
-        ]
-        
-        filteredPosts = blogPosts
-        
-        // 나와 맞는 게시글 (AI 기반 추천)
-        recommendedPosts = [
-            BlogPost(
-                id: "6",
-                blogName: "네이버",
-                blogIconColor: .systemGreen,
-                title: "AI 기반 추천 시스템 구축하기",
-                summary: "머신러닝을 활용한 개인화 추천 시스템 개발기...",
-                author: "네이버",
-                date: "1일 전",
-                tags: ["AI", "Swift"]
-            ),
-            BlogPost(
-                id: "7",
-                blogName: "카카오",
-                blogIconColor: .systemYellow,
-                title: "SwiftUI로 만드는 반응형 UI",
-                summary: "SwiftUI의 강력한 기능을 활용한 UI 개발 팁...",
-                author: "카카오",
-                date: "2일 전",
-                tags: ["SwiftUI", "iOS"]
-            ),
-            BlogPost(
-                id: "10",
-                blogName: "토스",
-                blogIconColor: .systemIndigo,
-                title: "Combine 프레임워크 완벽 가이드",
-                summary: "Combine을 활용한 반응형 프로그래밍 패턴...",
-                author: "토스",
-                date: "3일 전",
-                tags: ["Combine", "iOS"]
-            ),
-            BlogPost(
-                id: "11",
-                blogName: "배달의민족",
-                blogIconColor: .systemTeal,
-                title: "Core Data 실전 활용법",
-                summary: "대용량 데이터를 효율적으로 관리하는 방법...",
-                author: "배달의민족",
-                date: "4일 전",
-                tags: ["Core Data", "iOS"]
-            ),
-            BlogPost(
-                id: "12",
-                blogName: "쿠팡",
-                blogIconColor: .systemBlue,
-                title: "Unit Test 작성 가이드",
-                summary: "안정적인 앱을 위한 테스트 작성 방법...",
-                author: "쿠팡",
-                date: "5일 전",
-                tags: ["Testing", "iOS"]
-            )
-        ]
-        
-        // 최근 생성된 게시글 (최신순)
-        recentPosts = [
-            BlogPost(
-                id: "8",
-                blogName: "토스",
-                blogIconColor: .systemIndigo,
-                title: "iOS 18의 새로운 기능 살펴보기",
-                summary: "최신 iOS 업데이트에서 주목할 만한 기능들...",
-                author: "토스",
-                date: "방금 전",
-                tags: ["iOS", "News"]
-            ),
-            BlogPost(
-                id: "9",
-                blogName: "쿠팡",
-                blogIconColor: .systemBlue,
-                title: "대규모 트래픽 처리 아키텍처",
-                summary: "수백만 사용자를 위한 확장 가능한 시스템 설계...",
-                author: "쿠팡",
-                date: "1시간 전",
-                tags: ["Architecture", "Backend"]
-            ),
-            BlogPost(
-                id: "13",
-                blogName: "카카오",
-                blogIconColor: .systemYellow,
-                title: "Xcode 16 새로운 기능",
-                summary: "개발 생산성을 높이는 Xcode 16의 신기능들...",
-                author: "카카오",
-                date: "2시간 전",
-                tags: ["Xcode", "Tools"]
-            ),
-            BlogPost(
-                id: "14",
-                blogName: "네이버",
-                blogIconColor: .systemGreen,
-                title: "Swift 6.0 업데이트 정리",
-                summary: "Swift 6.0의 주요 변경사항과 새로운 기능...",
-                author: "네이버",
-                date: "3시간 전",
-                tags: ["Swift", "Language"]
-            ),
-            BlogPost(
-                id: "15",
-                blogName: "배달의민족",
-                blogIconColor: .systemTeal,
-                title: "visionOS 앱 개발 시작하기",
-                summary: "공간 컴퓨팅 시대를 위한 visionOS 개발...",
-                author: "배달의민족",
-                date: "4시간 전",
-                tags: ["visionOS", "Spatial"]
-            )
-        ]
-        
-        tableView.reloadData()
-    }
+    // Mock data removed - now using API
     
     // MARK: - Actions
     
@@ -314,7 +229,7 @@ class MainViewController: UIViewController {
         switch section {
         case 0:
             // 기업별 게시글 화면
-            viewController = CompanyPostsViewController(posts: blogPosts)
+            viewController = CompanyPostsViewController()
         case 1:
             // 나와 맞는 게시글 화면
             viewController = RecommendedPostsViewController(posts: recommendedPosts)
@@ -328,6 +243,7 @@ class MainViewController: UIViewController {
         // NavigationController로 감싸서 modal 표시
         let navController = UINavigationController(rootViewController: viewController)
         navController.modalPresentationStyle = .fullScreen
+        navController.overrideUserInterfaceStyle = traitCollection.userInterfaceStyle
         present(navController, animated: true)
     }
 }
@@ -384,6 +300,7 @@ extension MainViewController: UITableViewDelegate, UITableViewDataSource {
                 return nil
             }
             filterHeader.tag = section // tag를 먼저 설정!
+            let filters = companies.isEmpty ? ["카카오", "쿠팡", "네이버", "배달의민족", "토스"] : companies
             filterHeader.configure(with: titles[section], filters: filters, target: self, action: #selector(filterButtonTapped(_:)), moreAction: #selector(showMorePosts(_:)))
             return filterHeader
         } else {
@@ -402,9 +319,22 @@ extension MainViewController: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let post = filteredPosts[indexPath.row]
-        print("선택된 글: \(post.title)")
-        // TODO: 상세 화면으로 이동
+        
+        // 섹션에 따라 다른 데이터에서 가져오기
+        let post: BlogPost
+        switch indexPath.section {
+        case 0:
+            post = filteredPosts[indexPath.row]
+        case 1:
+            post = recommendedPosts[indexPath.row]
+        case 2:
+            post = recentPosts[indexPath.row]
+        default:
+            return
+        }
+        
+        let detailVC = PostDetailViewController(post: post)
+        navigationController?.pushViewController(detailVC, animated: true)
     }
 }
 
